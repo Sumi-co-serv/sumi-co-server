@@ -22,27 +22,39 @@ export const Header: FC = () => {
 
   useEffect(() => {
     const auth = getAuth();
+    let active = true;
+    let request = 0;
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        setUserName("Не авторизован");
-        setPoints(null);
-        setLoading(false);
-        return;
+      const token = ++request;
+      setLoading(true);
+      try {
+        if (!user) {
+          setUserName("Не авторизован");
+          setPoints(null);
+          return;
+        }
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if (!active || token !== request) return;
+        if (userSnap.exists()) {
+          const data = userSnap.data();
+          const first = typeof data.firstName === "string" ? data.firstName.trim() : "";
+          const last = typeof data.lastName === "string" ? data.lastName.trim() : "";
+          setUserName([last, first ? first[0] + "." : ""].filter(Boolean).join(" ") || "Ученик");
+          setPoints(typeof data.points === "number" ? data.points : 0);
+        } else {
+          setUserName("Нет данных");
+          setPoints(null);
+        }
+      } catch {
+        if (active && token === request) { setUserName("Профиль недоступен"); setPoints(null); }
+      } finally {
+        if (active && token === request) setLoading(false);
       }
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (userSnap.exists()) {
-        const data = userSnap.data();
-        setUserName(`${data.lastName} ${data.firstName[0]}.`);
-        setPoints(data.points || 0);
-      } else {
-        setUserName("Нет данных");
-        setPoints(null);
-      }
-      setLoading(false);
+    }, () => {
+      ++request;
+      if (active) { setUserName("Профиль недоступен"); setPoints(null); setLoading(false); }
     });
-    return () => unsubscribe();
+    return () => { active = false; ++request; unsubscribe(); };
   }, []);
 
   const avatarMenuItems: MenuItem[] = [

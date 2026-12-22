@@ -10,7 +10,8 @@ import "@master/css";
 
 import "./assets/scss/index.scss";
 import { PAGES } from "./constants/pages.ts";
-import  PrivateRoute  from "./PrivateRoute";
+import PrivateRoute from "./PrivateRoute";
+import NotFoundPage from "./pages/NotFoundPage";
 import CTFLevelPage from "./pages/CTFLevelPage";
 import CTFPage from "./pages/CTFPage";
 // import CTFAdminPage from "./pages/CTFAdminPage";
@@ -58,11 +59,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             <Route path={PAGES.CTF.TEST_WRITE} element={<CTFTestWrite />} />
             <Route path="/forgot-password" element={<StudentForgotPasswordPage />} />
 
-            <Route element={<AppLayout />}>
+            <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
             <Route path={PAGES.DASHBOARD.PORTAL} element={<IndexPage />} />
-            <Route path={PAGES.DASHBOARD.PORTAL} element={<PrivateRoute><IndexPage /></PrivateRoute>}/>
             <Route path={PAGES.DASHBOARD.PROFILE} element={<ProfilePage />} />
-            <Route path={PAGES.DASHBOARD.PROFILE}element={<ProfilePage />}/>
 
             <Route path={PAGES.DASHBOARD.STUDENTS.INDEX}>
               <Route path={PAGES.DASHBOARD.STUDENTS.COURSES}element={<StudentCoursesPage />}/>          
@@ -77,6 +76,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             </Route>
 
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </RecoilRoot>

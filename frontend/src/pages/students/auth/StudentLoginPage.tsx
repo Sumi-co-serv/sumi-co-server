@@ -1,37 +1,29 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../../firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../../firebase";
-import { useSetRecoilState } from "recoil";
-import { userRecoilState } from "../../../recoils/user";
-import { firestoreToUser } from "../../../types/user";
-import { PAGES } from "../../../constants/pages";
+import { portalReturnPath } from "../../../utilities/portalReturnPath";
 
 export default function StudentLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const setUser = useSetRecoilState(userRecoilState);
+  const location = useLocation();
+  const [submitting, setSubmitting] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setError("");
+    setSubmitting(true);
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      // Читаем профиль пользователя из Firestore
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-      if (userSnap.exists()) {
-        setUser(firestoreToUser(userSnap.data(), Date.now()));
-      }
-
-      navigate(PAGES.DASHBOARD.PORTAL);
-    } catch (err: any) {
-      setError(err.message);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      navigate(portalReturnPath(location.state?.from), { replace: true });
+    } catch {
+      setError("Не удалось войти. Проверьте email, пароль и подключение к интернету.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -44,6 +36,8 @@ export default function StudentLoginPage() {
         <form onSubmit={handleLogin}>
           <input
             type="email"
+            aria-label="Email"
+            autoComplete="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -52,6 +46,8 @@ export default function StudentLoginPage() {
           />
           <input
             type="password"
+            aria-label="Пароль"
+            autoComplete="current-password"
             placeholder="Пароль"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -59,26 +55,23 @@ export default function StudentLoginPage() {
             required
           />
 
-          <button type="submit" style={styles.button}>
-            Войти
+          <button type="submit" style={styles.button} disabled={submitting}>
+            {submitting ? "Входим..." : "Войти"}
           </button>
 
-          {error && <p style={styles.error}>{error}</p>}
+          {error && <p role="alert" style={styles.error}>{error}</p>}
         </form>
 
         <p style={styles.switchText}>
           Нет аккаунта?{" "}
-          <span onClick={() => navigate("/")} style={styles.link}>
+          <Link to="/" style={styles.link}>
             Зарегистрироваться
-          </span>
+          </Link>
         </p>
         <p style={{ marginTop: "12px" }}>
-          <span
-            style={{ color: "#2563eb", cursor: "pointer", textDecoration: "underline" }}
-            onClick={() => navigate("/forgot-password")}
-          >
+          <Link to="/forgot-password" style={styles.link}>
             Забыли пароль?
-          </span>
+          </Link>
         </p>
       </div>
     </div>
@@ -87,7 +80,9 @@ export default function StudentLoginPage() {
 
 const styles = {
   container: {
-    height: "100vh",
+    minHeight: "100dvh",
+    padding: "16px",
+    boxSizing: "border-box",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
@@ -98,7 +93,9 @@ const styles = {
     padding: "30px",
     borderRadius: "12px",
     boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
-    width: "360px",
+    width: "100%",
+    maxWidth: "360px",
+    boxSizing: "border-box",
     textAlign: "center",
   },
   title: {
@@ -106,6 +103,7 @@ const styles = {
   },
   input: {
     width: "100%",
+    boxSizing: "border-box",
     padding: "12px",
     margin: "10px 0",
     borderRadius: "8px",
@@ -114,6 +112,7 @@ const styles = {
   },
   button: {
     width: "100%",
+    boxSizing: "border-box",
     padding: "12px",
     backgroundColor: "#2563eb",
     color: "#fff",
