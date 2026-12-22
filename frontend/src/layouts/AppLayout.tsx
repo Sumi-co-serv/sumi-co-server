@@ -11,7 +11,7 @@ export const AppLayout: FC = () => {
   const loading = useSyncUser();
   if (loading) return <div role="status" aria-live="polite">Загружаем профиль...</div>;
   return (
-    <div className="container min-h-window-full flex flex:col bg:#f2f4fa">
+    <div className="portal-shell">
       <Header />
 
       <main className="root-main">

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="244" viewBox="0 0 600 244">
+<defs><linearGradient id="bg"><stop stop-color="#143963"/><stop offset="1" stop-color="#2278b9"/></linearGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="white" opacity=".13"/></pattern></defs>
+<rect width="600" height="244" rx="0" fill="url(#bg)"/><rect width="600" height="244" fill="url(#dots)"/><circle cx="567" cy="20" r="95" fill="white" opacity=".07"/><circle cx="12" cy="225" r="75" fill="white" opacity=".07"/>
+<g transform="translate(0,-2)">
+<g stroke="#bff2ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M79 178h433" opacity=".55" stroke-dasharray="6 12"/><g fill="#276da1"><rect x="101" y="118" width="122" height="66" rx="6"/><rect x="242" y="118" width="122" height="66" rx="6"/><rect x="383" y="118" width="122" height="66" rx="6"/><rect x="172" y="39" width="122" height="66" rx="6"/><rect x="313" y="39" width="122" height="66" rx="6"/></g><g fill="none" opacity=".9"><path d="M119 130v42m16-42v42m16-42v42m16-42v42m16-42v42m16-42v42M260 130v42m16-42v42m16-42v42m16-42v42m16-42v42m16-42v42M401 130v42m16-42v42m16-42v42m16-42v42m16-42v42m16-42v42M190 51v42m16-42v42m16-42v42m16-42v42m16-42v42m16-42v42M331 51v42m16-42v42m16-42v42m16-42v42m16-42v42m16-42v42"/></g></g>
+</g><text x="24" y="228" fill="#b2eeff" font-size="12" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="2">DOCKER / CONTAINERS</text>
+</svg>

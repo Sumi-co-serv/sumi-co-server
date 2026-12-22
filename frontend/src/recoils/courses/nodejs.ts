@@ -1,196 +1,32 @@
-import { ICourse, SubLessonItemType } from "../../types/course";
+import { ICourse } from "../../types/course";
+import { moduleOf as m, section as s } from "./buildCourse";
 
 export const nodeJsCourse: ICourse = {
   id: 1,
   name: "Руководство по Node.js",
-  description: "Полный мини-курс по Node.js: основы платформы, работа с модулями, создание серверов и практические примеры.",
-  imageUrl: "https://placehold.co/200?text=NodeJs",
+  description: "От первого скрипта до небольшого HTTP-сервера: модули, файлы, npm и обработка запросов.",
+  imageUrl: "/courses/node.svg",
+  category: "Разработка", level: "Начальный",
+  skills: ["JavaScript", "npm", "HTTP", "JSON"],
+  resources: [{ label: "Node.js Learn", url: "https://nodejs.org/learn/getting-started/introduction-to-nodejs" },{label:"HTTP в Node.js",url:"https://nodejs.org/learn/http/anatomy-of-an-http-transaction"}],
   lessons: [
-    {
-      id: 1,
-      title: "Глава 1. Введение в Node.js",
-      subLessons: [
-        {
-          id: 1,
-          title: "Что такое Node.js?",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Node.js — это среда выполнения JavaScript вне браузера, построенная на движке V8. Она позволяет создавать масштабируемые серверные приложения на JavaScript."
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Node.js_logo.svg"
-            },
-            {
-              id: 3,
-              type: SubLessonItemType.VIDEO,
-              videoUrl: "https://www.youtube.com/embed/TlB_eWDSMt4"
-            }
-          ]
-        },
-        {
-          id: 2,
-          title: "Установка Node.js",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Node.js легко установить с официального сайта https://nodejs.org/. Доступны версии для Windows, Mac и Linux."
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/600x300?text=Node.js+Installer"
-            }
-          ]
-        },
-        {
-          id: 3,
-          title: "Первое приложение",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Создайте файл hello.js с кодом: console.log('Hello, Node.js!'); и запустите командой: node hello.js"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x180?text=console.log('Hello, Node.js!')"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 2,
-      title: "Глава 2. Модули и работа с файлами",
-      subLessons: [
-        {
-          id: 1,
-          title: "Что такое модули?",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Модули в Node.js позволяют разделять код на отдельные файлы. Импорт модуля: const fs = require('fs');"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x150?text=Node.js+Modules"
-            }
-          ]
-        },
-        {
-          id: 2,
-          title: "Работа с файловой системой (FS)",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Модуль 'fs' позволяет читать и записывать файлы. Пример: fs.readFileSync('file.txt', 'utf8');"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/db/Npm-logo.svg"
-            }
-          ]
-        },
-        {
-          id: 3,
-          title: "Установка пакетов через npm",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "NPM — пакетный менеджер для Node.js. Установить пакет: npm install express"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/db/Npm-logo.svg"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 3,
-      title: "Глава 3. Создание простого сервера",
-      subLessons: [
-        {
-          id: 1,
-          title: "Простейший HTTP-сервер",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text:
-                "Пример простого сервера на Node.js:\n\n" +
-                "const http = require('http');\n" +
-                "const server = http.createServer((req, res) => {\n" +
-                "  res.end('Hello from Node.js server!');\n" +
-                "});\n" +
-                "server.listen(3000);"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x180?text=Simple+Node.js+Server"
-            }
-          ]
-        },
-        {
-          id: 2,
-          title: "Использование Express.js",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text:
-                "Express — популярный фреймворк для Node.js.\n\n" +
-                "Установка: npm install express\n" +
-                "Пример кода:\n" +
-                "const express = require('express');\n" +
-                "const app = express();\n" +
-                "app.get('/', (req, res) => res.send('Hello Express!'));\n" +
-                "app.listen(3000);"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.VIDEO,
-              videoUrl: "https://www.youtube.com/embed/L72fhGm1tfE"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 4,
-      title: "Глава 4. Практика и примеры",
-      subLessons: [
-        {
-          id: 1,
-          title: "Пример приложения TODO",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Попробуйте реализовать консольное приложение TODO: программа, которая принимает команды для добавления, просмотра и удаления задач."
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x180?text=TODO+App"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+    m(1, "Глава 1. Введение в Node.js", [
+      s(1, "Что такое Node.js?", "Node.js запускает JavaScript вне браузера. В отличие от браузера, у него есть модули для работы с файловой системой, процессами и сетевыми сервисами. Асинхронные операции позволяют обрабатывать ожидание ввода/вывода, не блокируя выполнение всего процесса на это время.", "node --version\nnode -e \"console.log('Hello, Sumi!')\"", "Запустите Node.js и выведите сумму 2 + 3 в терминал.", "node -e \"console.log(2 + 3)\" должен вывести 5."),
+      s(2, "Установка Node.js", "Установите поддерживаемый LTS с официального nodejs.org. npm устанавливается вместе с Node.js. Для практики создайте новую папку. На Windows PowerShell, где npm.ps1 блокируется политикой, используйте npm.cmd вместо npm.", "mkdir sumi-node-lab\ncd sumi-node-lab\nnode --version\nnpm --version", "Проверьте, что обе команды доступны, и сохраните версии.", "Обе команды выводят версии. Если PowerShell не выполняет npm, npm.cmd --version может решить проблему без изменения политики."),
+      s(3, "Первое приложение", "Создайте файл hello.cjs в учебной папке. process.argv содержит аргументы командной строки: первые два элемента — пути к Node и скрипту. Остальные — ваши параметры. Сохраните следующий код.", "const name = process.argv[2] || 'Student';\nconsole.log('Hello, ' + name + '!');", "Запустите node hello.cjs Biko. Затем вызовите скрипт без аргумента.", "Первый вывод Hello, Biko!, второй — Hello, Student!.", "JavaScript"),
+    ]),
+    m(2, "Глава 2. Модули и работа с файлами", [
+      s(1, "Что такое модули?", "Модули разделяют программу на части. В CommonJS используют require и module.exports. Расширение .cjs явно выбирает CommonJS; .mjs выбирает ESM. Для простоты используем .cjs. Сохраните экспорт функции в math.cjs, а вызов — в app.cjs.", "// math.cjs\nmodule.exports = (a, b) => a + b;\n// app.cjs\nconst add = require('./math.cjs');\nconsole.log(add(7, 8));", "Создайте два файла по комментариям и измените аргументы на 10 и 4.", "node app.cjs выводит 14.", "JavaScript"),
+      s(2, "Работа с файловой системой (FS)", "node:fs предоставляет чтение и запись файлов. В примере используется синхронный метод для простого учебного скрипта; для серверов чаще нужны асинхронные операции. Указывайте кодировку utf8 для текста. Создавайте только собственный note.txt.", "const fs = require('node:fs');\nfs.writeFileSync('note.txt', 'Sumi lab', 'utf8');\nconst value = fs.readFileSync('note.txt', 'utf8');\nconsole.log(value);", "Сохраните код как files.cjs, запустите из учебной папки и измените записываемый текст.", "Файл note.txt содержит новое значение; консоль выводит такое же значение.", "JavaScript"),
+      s(3, "Установка пакетов через npm", "package.json описывает проект и зависимости. package-lock.json фиксирует дерево зависимостей. npm install добавляет зависимость, npm ci устанавливает дерево из lock-файла. Используйте npm только в собственной учебной папке; не запускайте неизвестные пакеты.", "npm init -y\nnpm install express\nnpm ls --depth=0", "Найдите dependencies в package.json и проверьте, появился ли package-lock.json.", "express указан в dependencies, npm ls показывает версию. Lock-файл существует.", "Терминал"),
+    ]),
+    m(3, "Глава 3. Создание простого сервера", [
+      s(1, "Простейший HTTP-сервер", "Клиент отправляет запрос, сервер возвращает код состояния, заголовки и тело. Привяжем учебный сервер только к loopback 127.0.0.1. В реальном проекте маршрутизация и проверки прав требуют отдельной реализации.", "const http = require('node:http');\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, {'Content-Type': 'text/plain; charset=utf-8'});\n  res.end('Привет, Sumi!');\n});\nserver.listen(3000, '127.0.0.1');", "Сохраните как server.cjs, запустите node server.cjs и откройте 127.0.0.1:3000. Остановите Ctrl+C.", "Браузер показывает Привет, Sumi!, ответ имеет статус 200. Ctrl+C завершает локальный сервер.", "JavaScript"),
+      s(2, "Использование Express.js", "Express сопоставляет маршрут и HTTP-метод с обработчиком. Для примера зависимость express должна быть установлена в учебной папке. JSON-ответ удобен для API. Не публикуйте учебный сервер во внешнюю сеть.", "const express = require('express');\nconst app = express();\napp.get('/', (req, res) => res.send('Sumi'));\napp.get('/health', (req, res) => res.json({status: 'ok'}));\napp.listen(3000, '127.0.0.1');", "Сохраните как express.cjs, запустите после остановки предыдущего сервера. Откройте /health и /wrong.", "/health возвращает {status: 'ok'} (JSON с двойными кавычками), /wrong — 404. Остановите Ctrl+C.", "JavaScript"),
+    ]),
+    m(4, "Глава 4. Практика и примеры", [
+      s(1, "Пример приложения TODO", "Сделаем небольшой консольный журнал: команда получает текст задачи и сохраняет массив в JSON. Отсутствующий файл означает пустой список; повреждённый файл лучше не перезаписывать автоматически. Пример работает только в учебном каталоге.", "const fs = require('node:fs');\nconst file = 'tasks.json';\nconst tasks = fs.existsSync(file)\n  ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];\nconst task = process.argv.slice(2).join(' ');\nif (task) {\n  tasks.push(task);\n  fs.writeFileSync(file, JSON.stringify(tasks, null, 2));\n}\nconsole.log(tasks);", "Сохраните как todo.cjs, добавьте две разные задачи и вызовите скрипт без аргументов.", "node todo.cjs Study Linux; node todo.cjs Learn Git; node todo.cjs. Вывод содержит две строки, сохранённые в tasks.json.", "JavaScript", 25),
+      s(2, "Контрольное задание", "Объедините работу с JSON и Express в локальном приложении: добавление задач пока оставьте консольному скрипту, а сервер пусть читает существующий список. Не храните в файле конфиденциальную информацию.", "app.get('/tasks', (req, res) => {\n  const tasks = JSON.parse(fs.readFileSync('tasks.json', 'utf8'));\n  res.json(tasks);\n});", "Добавьте в express.cjs импорт node:fs и маршрут /tasks перед app.listen. Проверьте список через браузер.", "GET /tasks возвращает массив задач, добавленных в todo.cjs; GET /health по-прежнему возвращает status ok. Остановите сервер.", "JavaScript", 20),
+    ]),
+  ],
 };

@@ -12,7 +12,8 @@ export default function NotFoundPage() {
 
 const styles = {
   container: {
-    height: "100vh",
+    minHeight: "100dvh",
+    padding: "16px",
     background: "#fef2f2",
     display: "flex",
     justifyContent: "center",

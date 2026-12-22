@@ -62,11 +62,12 @@ return (
 
 const styles = {
   container: {
-    minHeight: "100vh",
+    minHeight: "100dvh",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     background: "#f3f4f6",
+    padding: "16px",
   },
   card: {
     background: "#fff",

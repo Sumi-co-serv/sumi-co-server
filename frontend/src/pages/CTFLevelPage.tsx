@@ -4,6 +4,7 @@ import { db } from "../firebase";
 import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { PAGES } from "../constants/pages";
+import "./ctf-presentation/ctf-presentation.css";
 
 export default function CTFLevelPage() {
   const { id } = useParams<{ id: string }>();
@@ -136,13 +137,14 @@ export default function CTFLevelPage() {
     return palette[cat] || "#64748b";
   };
 
-  if (loading) return <p style={{ padding: 40 }}>Загрузка…</p>;
-  if (!level) return <p style={{ padding: 40 }}>Уровень не найден</p>;
+  if (loading) return <div className="ctf-level-detail-page"><p className="ctf-empty" role="status">Загрузка…</p></div>;
+  if (!level) return <div className="ctf-level-detail-page"><p className="ctf-empty" role="status">Уровень не найден</p></div>;
 
   const isCompleted = userData?.completed?.includes(Number(level.id));
 
   return (
-    <div
+    <main className="ctf-level-detail-page">
+    <div className="ctf-level-detail"
       style={{
         padding: 40,
         maxWidth: 560,
@@ -235,5 +237,6 @@ export default function CTFLevelPage() {
         <p style={{ color: "gray", marginTop: 12 }}>⚡ Вы уже проходили этот уровень.</p>
       )}
     </div>
+    </main>
   );
 }

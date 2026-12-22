@@ -1,129 +1,32 @@
-import { ICourse, SubLessonItemType } from "../../types/course";
+import { ICourse } from "../../types/course";
+import { moduleOf as m, section as s } from "./buildCourse";
 
 export const linuxCourse: ICourse = {
   id: 2,
   name: "Мини-курс: Введение в Linux",
-  description: "Быстрый старт в Linux: история, базовые команды, файловая система и практика для новичков.",
-  imageUrl: "https://placehold.co/200?text=Linux",
- lessons: [
-    {
-      id: 1,
-      title: "Глава 1. Введение в Linux",
-      subLessons: [
-        {
-          id: 1,
-          title: "Что такое Linux?",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Linux — это семейство операционных систем с открытым исходным кодом, основанных на ядре Linux. Широко используется на серверах и в разработке."
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/af/Tux.png"
-            },
-            {
-              id: 3,
-              type: SubLessonItemType.VIDEO,
-              videoUrl: "https://www.youtube.com/embed/IVquJh3DXUA"
-            }
-          ]
-        },
-        {
-          id: 2,
-          title: "Установка Linux",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Для установки выберите дистрибутив (например, Ubuntu, Fedora) и скачайте ISO-образ с официального сайта. Запишите образ на флешку, загрузитесь с неё и следуйте инструкциям установщика."
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/600x300?text=Linux+Installation"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 2,
-      title: "Глава 2. Основные команды",
-      subLessons: [
-        {
-          id: 1,
-          title: "Навигация по файловой системе",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Основные команды: cd, ls, pwd. Пример: cd /home/user"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x150?text=cd+ls+pwd"
-            }
-          ]
-        },
-        {
-          id: 2,
-          title: "Работа с файлами",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Команды для работы с файлами: touch, cp, mv, rm. Пример: touch file.txt"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x150?text=touch+cp+mv+rm"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 3,
-      title: "Глава 3. Пользователи и права",
-      subLessons: [
-        {
-          id: 1,
-          title: "Пользователь и суперпользователь (root)",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "В Linux есть обычные пользователи и суперпользователь (root), который имеет полный доступ к системе."
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x180?text=User+vs+Root"
-            }
-          ]
-        },
-        {
-          id: 2,
-          title: "Права доступа к файлам",
-          items: [
-            {
-              id: 1,
-              type: SubLessonItemType.TEXT,
-              text: "Команда chmod позволяет изменять права доступа. Пример: chmod 755 script.sh"
-            },
-            {
-              id: 2,
-              type: SubLessonItemType.IMAGE,
-              imageUrl: "https://placehold.co/400x180?text=chmod+755"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  description: "Соберите собственную учебную среду, освоите терминал, права, процессы и диагностику сети.",
+  imageUrl: "/courses/linux.svg",
+  category: "Инфраструктура",
+  level: "Начальный",
+  skills: ["Bash", "Файлы", "Права доступа", "Диагностика"],
+  resources: [{ label: "Ubuntu: основы командной строки", url: "https://ubuntu.com/tutorials/command-line-for-beginners" }],
+  lessons: [
+    m(1, "Глава 1. Введение в Linux", [
+      s(1, "Что такое Linux?", "Ядро Linux управляет процессами, памятью, устройствами и файловыми системами. Дистрибутив добавляет программы и пакетный менеджер. Оболочка Bash принимает ваши команды. В этом курсе работайте в учебной VM/WSL, а не на рабочей системе. Команда uname показывает сведения о ядре, whoami — текущего пользователя.", "uname -s\nwhoami\ncat /etc/os-release", "В собственной учебной среде определите дистрибутив, имя пользователя и название ядра.", "uname -s обычно выводит Linux; /etc/os-release содержит NAME/PRETTY_NAME, whoami — обычное имя пользователя.", "Bash"),
+      s(2, "Установка Linux", "Для экспериментов на Windows удобно использовать WSL или отдельную виртуальную машину. Не стирайте основной диск. ISO загружайте с официального сайта Ubuntu. После установки проверьте версию среды и домашний каталог. Для последующих команд откройте именно Linux-терминал.", "pwd\necho \"$HOME\"\ncat /etc/os-release", "Подготовьте изолированную среду. Откройте терминал и убедитесь, что вы в домашнем каталоге.", "pwd должен вывести каталог вроде /home/username; он совпадает с HOME или является его подкаталогом.", "Bash"),
+    ]),
+    m(2, "Глава 2. Основные команды", [
+      s(1, "Навигация по файловой системе", "Абсолютный путь начинается с /, относительный — от текущего каталога. Тильда обозначает домашний каталог, точка — текущий, две точки — родительский. ls -la показывает и скрытые файлы. Для лабораторных заведите отдельную папку.", "mkdir -p ~/sumi-linux-lab\ncd ~/sumi-linux-lab\npwd\nls -la", "Создайте вложенный каталог notes, перейдите в него и вернитесь в родительский.", "mkdir notes; cd notes; pwd; cd ..; pwd. Последняя команда показывает путь к sumi-linux-lab.", "Bash"),
+      s(2, "Работа с файлами", "touch создаёт пустой файл, printf записывает текст, cp копирует, mv переименовывает. cat читает содержимое. Не запускайте rm на важных путях; упражнения используют только созданные вами файлы.", "cd ~/sumi-linux-lab\nprintf 'network OK\\n' > report.txt\ncp report.txt copy.txt\nmv copy.txt backup.txt\ncat backup.txt", "Сделайте копию backup.txt с именем check.txt и убедитесь, что содержимое одинаково.", "cp backup.txt check.txt; diff backup.txt check.txt. При одинаковых файлах diff не выводит различий.", "Bash"),
+      s(3, "Поиск и конвейеры", "Конвейер | передаёт стандартный вывод одной команды на вход другой. grep находит строки, wc считает строки, find ищет файлы по заданным условиям. Не путайте поиск имён с поиском содержимого.", "cd ~/sumi-linux-lab\nprintf 'INFO started\\nERROR timeout\\nINFO done\\n' > app.log\ngrep 'ERROR' app.log\ngrep 'INFO' app.log | wc -l\nfind . -name '*.log'", "Посчитайте число строк с ERROR и найдите все .txt файлы в лабораторной папке.", "grep 'ERROR' app.log | wc -l показывает 1; find . -name '*.txt' покажет созданные текстовые файлы.", "Bash"),
+    ]),
+    m(3, "Глава 3. Пользователи и права", [
+      s(1, "Пользователь и root", "Обычный пользователь работает с ограниченными разрешениями. root имеет административные возможности; sudo применяется только при необходимости. id показывает идентификаторы пользователя и группы. В этих упражнениях права root не нужны.", "whoami\nid\nls -ld ~", "Определите UID и основную группу своей учётной записи.", "Вывод id содержит uid=... и gid=...; root имеет UID 0, а обычный пользователь чаще UID 1000 или выше.", "Bash"),
+      s(2, "Права доступа к файлам", "r — чтение, w — запись, x — выполнение. Три группы прав относятся к владельцу, группе и остальным. В числовой записи r=4, w=2, x=1. 600 означает чтение и запись только для владельца.", "cd ~/sumi-linux-lab\ntouch private.txt\nchmod 600 private.txt\nls -l private.txt", "Измените права своего private.txt так, чтобы владелец мог читать и писать, а группа только читать.", "chmod 640 private.txt; ls -l private.txt. Ожидается -rw-r-----.", "Bash"),
+    ]),
+    m(4, "Глава 4. Диагностика", [
+      s(1, "Процессы и ресурсы", "ps показывает процессы, верхние строки top — нагрузку. free -h показывает память, df -h — заполнение файловых систем. Не останавливайте чужие процессы. Снимите показатели до начала диагностики.", "ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head\nfree -h\ndf -h", "Опишите процесс с наибольшей текущей нагрузкой и свободное место на корневой файловой системе.", "PID/имя берутся из ps, доступная память — available в free, размер свободного пространства — Avail для / в df.", "Bash"),
+      s(2, "Проверка сети", "Сначала проверьте адреса и маршруты, затем DNS и доступ к сервису. ping проверяет ICMP, но его отказ не доказывает недоступность HTTP. ss показывает сокеты; команды работают на вашей учебной машине.", "ip -brief addr\nip route\ngetent hosts example.com\nss -lnt", "Запишите интерфейс, свой default route (если он есть) и список локальных слушающих TCP-портов.", "ip route показывает default via ... при наличии шлюза, ss -lnt — адреса и порты в состоянии LISTEN. Отсутствие маршрута/сокета требует отдельной проверки.", "Bash"),
+    ]),
+  ],
 };

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="244" viewBox="0 0 600 244">
+<defs><linearGradient id="bg"><stop stop-color="#37284c"/><stop offset="1" stop-color="#806bbb"/></linearGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="white" opacity=".13"/></pattern></defs>
+<rect width="600" height="244" rx="0" fill="url(#bg)"/><rect width="600" height="244" fill="url(#dots)"/><circle cx="567" cy="20" r="95" fill="white" opacity=".07"/><circle cx="12" cy="225" r="75" fill="white" opacity=".07"/>
+<g transform="translate(0,-2)">
+<g stroke="#e8d4ff" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="76" y="49" width="355" height="157" rx="14"/><path d="M76 82h355"/><circle cx="96" cy="65" r="4" fill="#e8d4ff"/><circle cx="111" cy="65" r="4" fill="#e8d4ff"/><rect x="97" y="99" width="142" height="85" rx="8"/><path d="M261 108h144M261 128h98M261 148h144M261 168h72"/></g><rect x="97" y="99" width="142" height="85" rx="8" fill="#d6b8fa" opacity=".35"/><g stroke="#f3e6ff" stroke-width="4" stroke-linecap="round"><rect x="398" y="95" width="115" height="118" rx="14" fill="#584277"/><path d="M412 110h88M416 127h79M416 143h53M416 160h79M416 176h53M445 198h21" fill="none"/></g>
+</g><text x="24" y="228" fill="#e8d4ff" font-size="12" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="2">WEB / CREATIVE FRONTEND</text>
+</svg>

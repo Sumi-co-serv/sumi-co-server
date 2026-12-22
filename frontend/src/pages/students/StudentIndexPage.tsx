@@ -95,7 +95,8 @@ export const StudentIndexPage: FC = () => {
 
               <div className="items flex justify-content:space-between align-items:center gap-x:20">
                 {navigation.items.map((item) => (
-                  <div
+                  <button
+                    type="button"
                     key={item.title}
                     onClick={() => navigate(item.link)}
                     className="item flex bg:#fff beautiful-shadow box-shadow:none:hover r:6px overflow:hidden transform:translateY(3px):hover ~all|100ms|ease-in cursor:pointer"
@@ -115,7 +116,7 @@ export const StudentIndexPage: FC = () => {
 
                       <p className="padding:15">{item.descriptions}</p>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>

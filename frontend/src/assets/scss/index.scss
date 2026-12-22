@@ -12,10 +12,9 @@
 
 /* Глобально на всю страницу */
 html, body, #root {
-  height: 100%;
   width: 100%;
+  min-width: 0;
   min-height: 100vh;
-  min-width: 100vw;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -24,14 +23,15 @@ html, body, #root {
 body {
   font-size: 16px;
   color: $fontColor; /* если используешь переменные */
+  background-color: $backgroundColor;
   background-size: cover;
 }
 
 .fullscreen-task {
   min-height: 100vh;
-  min-width: 100vw;
-  width: 100vw;
-  height: 100vh;
+  min-width: 0;
+  width: 100%;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -73,6 +73,7 @@ body {
 .root-main {
   display: flex;
   flex: 1;
+  min-width: 0;
 }
 
 .container {
@@ -100,4 +101,259 @@ p {
   box-shadow:
     rgba(0, 0, 0, 0.1) 0px 4px 6px -1px,
     rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
+}
+
+/* Portal chrome is full-bleed; only the reading area is centered. */
+.portal-shell {
+  --portal-background: #f2f4fa;
+  --portal-gutter: clamp(16px, 2.8vw, 40px);
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--portal-background);
+}
+
+.portal-shell > .root-header {
+  width: 100%;
+  min-width: 0;
+  gap: 12px;
+  padding: 12px var(--portal-gutter);
+  flex-shrink: 0;
+}
+
+.portal-shell > .root-header > img {
+  flex: 0 0 auto;
+}
+
+.portal-shell > .root-header > div {
+  min-width: 0;
+}
+
+.portal-shell .username {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.portal-shell .username > .p-avatar {
+  flex: 0 0 auto;
+}
+
+.portal-shell > .root-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.portal-shell > .root-main > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portal-shell > .root-footer {
+  width: 100%;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  padding: 24px var(--portal-gutter) 84px;
+}
+
+.portal-shell .index-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+  align-items: start;
+  gap: clamp(20px, 3vw, 45px);
+  padding: var(--portal-gutter);
+}
+
+.portal-shell .index-page > .left,
+.portal-shell .index-page > .right,
+.portal-shell .index-page .navigation,
+.portal-shell .index-page .item,
+.portal-shell .index-page .item > .right {
+  min-width: 0;
+}
+
+.portal-shell .index-page .title,
+.portal-shell .progress-page .title {
+  margin-right: 0;
+}
+
+.portal-shell .index-page .items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.portal-shell .index-page .item {
+  display: flex;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  align-items: stretch;
+}
+
+.portal-shell .index-page .item:focus-visible {
+  outline: 3px solid #566f9e;
+  outline-offset: 3px;
+}
+
+.portal-shell .index-page .item > .left {
+  flex: 0 0 clamp(90px, 12vw, 160px);
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f8fb;
+}
+
+.portal-shell .index-page .item > .left img {
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.portal-shell .index-page .item > .right {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+}
+
+.portal-shell .index-page .progresses,
+.portal-shell .index-page > .right > .p-button {
+  width: 100%;
+  max-width: 100%;
+}
+
+.portal-shell .index-page .progresses > div > .left {
+  flex: 0 0 70px;
+}
+
+.portal-shell .index-page .progresses > div > .right {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.portal-shell .progress-page {
+  padding: var(--portal-gutter);
+}
+
+.portal-shell .progress-page .items {
+  display: grid;
+  gap: clamp(16px, 2.8vw, 32px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.portal-shell .progress-page .items > div {
+  width: 100%;
+  height: auto;
+  min-height: 340px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.portal-shell .progress-page .items img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables/calendar scroll inside their own region instead of the entire page. */
+.portal-shell .p-datatable,
+.portal-shell .p-datatable-wrapper,
+.portal-shell .schedules-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portal-shell .p-datatable-wrapper {
+  overflow-x: auto;
+}
+
+.portal-shell .student-competitions-page .p-datatable-header > div,
+.portal-shell .student-competitions-page .p-datatable-header > div > div {
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.portal-shell .student-competitions-page .p-datatable-header .p-inputtext {
+  max-width: 100%;
+}
+
+.portal-shell .schedules-page {
+  padding: 16px var(--portal-gutter);
+  overflow-x: auto;
+}
+
+.portal-shell .schedules-page .rbc-calendar {
+  min-width: 620px;
+  min-height: 650px;
+  height: calc(100dvh - 140px);
+}
+
+.p-dialog,
+.p-menu,
+.p-overlaypanel {
+  max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 900px) {
+  .portal-shell .index-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portal-shell .index-page > .right h3 {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .portal-shell > .root-header {
+    padding: 10px var(--portal-gutter);
+  }
+
+  .portal-shell > .root-header > img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .portal-shell .username > .p-avatar {
+    width: 36px;
+    height: 36px;
+    margin-right: 8px;
+  }
+
+  .portal-shell .username {
+    font-size: 14px;
+  }
+
+  .portal-shell .index-page .item > .left {
+    flex-basis: 82px;
+  }
+
+  .portal-shell .index-page .item > .right h4,
+  .portal-shell .index-page .item > .right p {
+    padding: 12px;
+  }
+
+  .portal-shell .index-page .item > .right p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .portal-shell .progress-page .items > div {
+    min-height: 300px;
+  }
 }

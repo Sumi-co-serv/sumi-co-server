@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="244" viewBox="0 0 600 244">
+<defs><linearGradient id="bg"><stop stop-color="#192b4d"/><stop offset="1" stop-color="#4d7694"/></linearGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="white" opacity=".13"/></pattern></defs>
+<rect width="600" height="244" rx="0" fill="url(#bg)"/><rect width="600" height="244" fill="url(#dots)"/><circle cx="567" cy="20" r="95" fill="white" opacity=".07"/><circle cx="12" cy="225" r="75" fill="white" opacity=".07"/>
+<g transform="translate(0,-2)">
+<g stroke="#d2ecff" fill="none" stroke-width="4" stroke-linecap="round"><rect x="114" y="55" width="370" height="150" rx="19"/><path d="M114 86h370"/><circle cx="132" cy="70" r="3" fill="#d2ecff"/><circle cx="146" cy="70" r="3" fill="#d2ecff"/><circle cx="160" cy="70" r="3" fill="#d2ecff"/><path d="m150 112 18 16-18 16m42 0h40M150 167h134M304 167h70"/></g>
+<g fill="#b8dfef" opacity=".65"><rect x="270" y="110" width="179" height="8" rx="4"/><rect x="270" y="132" width="105" height="8" rx="4"/><rect x="388" y="132" width="61" height="8" rx="4"/></g>
+</g><text x="24" y="228" fill="#d9efff" font-size="12" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="2">LINUX / TERMINAL</text>
+</svg>

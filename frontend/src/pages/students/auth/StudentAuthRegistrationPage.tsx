@@ -156,7 +156,7 @@ export const StudentAuthRegistrationPage = () => {
 
 const styles = {
   container: {
-    height: "100vh",
+    minHeight: "100dvh",
     background: "#f3f4f6",
     display: "flex",
     justifyContent: "center",

@@ -1,51 +1,71 @@
-import { FC } from "react";
-
-import { useRecoilState } from "recoil";
-import { coursesRecoilState as CoursesState } from "../../recoils/course.ts";
-import { useNavigate } from "react-router-dom";
-import { PAGES } from "../../constants/pages.ts";
+import { FC, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { useRecoilValue } from "recoil";
+import { coursesRecoilState } from "../../recoils/course";
+import { PAGES } from "../../constants/pages";
+import "./courses.css";
 
 export const StudentCoursesPage: FC = () => {
-  const navigate = useNavigate();
-
-  const [courses] = useRecoilState(CoursesState);
-
+  const courses = useRecoilValue(coursesRecoilState);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("Все");
+  const filtered = useMemo(() => {
+    const search = query.trim().toLocaleLowerCase("ru");
+    return courses.filter(c =>
+      (category === "Все" || c.category === category)
+      && [c.name, c.description, ...(c.skills ?? [])].join(" ").toLocaleLowerCase("ru").includes(search)
+    );
+  }, [courses, query, category]);
+  const lessonsCount = courses.reduce((count, course) => count + course.lessons.reduce((n, lesson) => n + lesson.subLessons.length, 0), 0);
   return (
-    <div className="student-courses-page p:40 w:full">
-      <h3 className="title f:22 font:bold f:#566F9E padding-bottom:10 border-bottom:1|solid|#566F9E margin-right:100 margin-bottom:20">
-        Курсы
-      </h3>
-
-      <p>
-        Добро пожаловать на страницу ваших достижений! Здесь собраны все ваши
-        награды и признания за ваше усердие и успехи. Продолжайте учиться и
-        достигать новых целей!
-      </p>
-
-      <div className="items mt:40 flex flex:wrap gap:40">
-        {courses.map((item) => (
-          <div
-            key={item.id}
-            className="flex flex:col align-items:center justify-content:space-between w:275 h:300 bg:#fff beautiful-shadow box-shadow:none:hover transform:translateY(3px):hover ~all|100ms|ease-in r:10 p:20 cursor:pointer"
-            onClick={() =>
-              navigate(
-                PAGES.DASHBOARD.STUDENTS.COURSE_LESSONS.replace(
-                  ":lessonId",
-                  item.id.toString(),
-                ),
-              )
-            }
-          >
-            <img
-              src={item.imageUrl}
-              alt="progress item image"
-              className="r:8"
-            />
-
-            <h3 className="text-align:center mt:10 f:18">{item.name}</h3>
-          </div>
-        ))}
+    <main className="student-courses-page sz-course-page" aria-labelledby="courses-heading">
+      <header className="sz-course-intro">
+        <div>
+          <span className="sz-course-kicker">SUMI / ОБУЧЕНИЕ</span>
+          <h1 id="courses-heading">Курсы</h1>
+          <p>Выберите направление, изучите короткие уроки и примените знания в практическом задании. Все примеры доступны прямо в учебных материалах.</p>
+        </div>
+        <div className="sz-course-metrics" aria-label="Содержание каталога">
+          <div><strong>{courses.length}</strong><span>направлений</span></div>
+          <div><strong>{lessonsCount}</strong><span>уроков</span></div>
+        </div>
+      </header>
+      <div className="sz-course-toolbar">
+        <div className="sz-course-filter" aria-label="Фильтр по направлению">
+          {["Все", "Разработка", "Инфраструктура"].map(item => (
+            <button type="button" key={item} aria-pressed={category === item}
+              onClick={() => setCategory(item)}>{item}</button>
+          ))}
+        </div>
+        <label className="sz-course-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Поиск по курсам" aria-label="Поиск по курсам" />
+        </label>
       </div>
-    </div>
+      <p className="sz-course-result" aria-live="polite">Найдено: {filtered.length} из {courses.length}</p>
+      <div className="sz-course-grid">
+        {filtered.map(course => {
+          const lessonCount = course.lessons.reduce((n, module) => n + module.subLessons.length, 0);
+          const minutes = course.lessons.reduce((n, module) => n + module.subLessons.reduce((t, lesson) => t + (lesson.minutes ?? 0), 0), 0);
+          return (
+            <article className="sz-course-card" key={course.id}>
+              <img className="sz-course-cover" src={course.imageUrl} alt="" loading="lazy" width="600" height="244" />
+              <div className="sz-course-card-body">
+                <div className="sz-course-tags"><span>{course.category ?? "Курс"}</span><span>{course.level ?? "Начальный"}</span></div>
+                <h2>{course.name}</h2>
+                <p>{course.description}</p>
+                <ul className="sz-course-skills" aria-label="Навыки">{course.skills?.map(skill => <li key={skill}>{skill}</li>)}</ul>
+                <div className="sz-course-meta">
+                  <span>{course.lessons.length} модуля · {lessonCount} уроков</span>
+                  {minutes > 0 && <span>≈ {Math.ceil(minutes / 60)} ч</span>}
+                </div>
+                <Link className="sz-course-action" to={PAGES.DASHBOARD.STUDENTS.COURSE_LESSONS.replace(":lessonId", String(course.id))}>Открыть курс <span aria-hidden="true">→</span></Link>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {!filtered.length && <div className="sz-course-empty"><h2>Курсы не найдены</h2><p>Попробуйте изменить запрос или выбрать все направления.</p><button type="button" onClick={() => { setCategory("Все"); setQuery(""); }}>Сбросить фильтр</button></div>}
+    </main>
   );
 };

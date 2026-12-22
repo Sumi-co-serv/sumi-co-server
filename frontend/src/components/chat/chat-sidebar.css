@@ -1,0 +1,12 @@
+.sumi-chat-sidebar.p-sidebar { width: min(100%, 29rem); }
+.sumi-chat { display: flex; height: 100%; flex-direction: column; min-height: 0; gap: 0.75rem; }
+.sumi-chat__notice { color: #536076; font-size: 0.875rem; }
+.sumi-chat__messages { min-height: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.3rem; }
+.sumi-chat__message { max-width: 95%; align-self: flex-start; padding: 0.65rem 0.8rem; border-radius: 0.75rem 0.75rem 0.75rem 0.2rem; background: #f1f5f9; color: #182334; overflow-wrap: anywhere; }
+.sumi-chat__message--self { align-self: flex-end; background: #e0f4ec; border-radius: 0.75rem 0.75rem 0.2rem 0.75rem; }
+.sumi-chat__message strong { display: block; font-size: 0.85rem; color: #304a66; }
+.sumi-chat__message p { white-space: pre-wrap; margin: 0.3rem 0; }
+.sumi-chat__message small { font-size: 0.72rem; color: #526174; }
+.sumi-chat__form { display: flex; gap: 0.5rem; align-items: center; }
+.sumi-chat__form .p-inputtext { min-width: 0; flex: 1; }
+.sumi-chat__error { color: #9e2828; font-size: 0.875rem; margin: 0; }

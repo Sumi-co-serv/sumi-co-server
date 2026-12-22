@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="244" viewBox="0 0 600 244">
+<defs><linearGradient id="bg"><stop stop-color="#4b2438"/><stop offset="1" stop-color="#be5d4c"/></linearGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="white" opacity=".13"/></pattern></defs>
+<rect width="600" height="244" rx="0" fill="url(#bg)"/><rect width="600" height="244" fill="url(#dots)"/><circle cx="567" cy="20" r="95" fill="white" opacity=".07"/><circle cx="12" cy="225" r="75" fill="white" opacity=".07"/>
+<g transform="translate(0,-2)">
+<g fill="none" stroke="#ffdfb0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M105 143h390M220 143c30 0 30-62 60-62h112M280 143c30 0 30 62 60 62h49" /><path d="M392 81q50 0 50 62" stroke-dasharray="6 12" /></g><g fill="#ffe1b4" stroke="#6d3c4e" stroke-width="4"><circle cx="105" cy="143" r="13"/><circle cx="220" cy="143" r="13"/><circle cx="280" cy="81" r="13"/><circle cx="392" cy="81" r="13"/><circle cx="340" cy="205" r="13"/><circle cx="389" cy="205" r="13"/><circle cx="442" cy="143" r="13"/><circle cx="495" cy="143" r="13"/></g>
+</g><text x="24" y="228" fill="#ffe1b4" font-size="12" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="2">GIT / VERSION CONTROL</text>
+</svg>

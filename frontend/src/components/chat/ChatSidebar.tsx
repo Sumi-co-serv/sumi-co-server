@@ -1,98 +1,110 @@
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useState, useRef } from "react";
 import { Sidebar } from "primereact/sidebar";
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
 import { useRecoilState } from "recoil";
-import moment from "moment";
-import CryptoJS from "crypto-js";
-
-import { ref, push, onValue } from "firebase/database";
+import { ref, push, onValue, query, orderByChild, limitToLast, serverTimestamp } from "firebase/database";
 import { getAuth } from "firebase/auth";
-
 import { chatSidebarIsShow } from "../../recoils/chat";
 import { ChatMessage } from "../../types/chat";
 import { realtimeDb } from "../../firebase";
+import { decodeChatText, encodeChatText } from "../../utilities/chatCodec";
+import "./chat-sidebar.css";
 
-const secretKey = "mySuperSecret123";
+const MAX_TEXT = 2000;
+const chatPath = "Chat/messages";
 
 export const ChatSidebar: FC = () => {
   const [isShow, setIsShow] = useRecoilState(chatSidebarIsShow);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const sendLock = useRef(false);
+  const [readError, setReadError] = useState("");
+  const [sendError, setSendError] = useState("");
+  const currentUser = getAuth().currentUser;
+  const myId = currentUser?.email?.split("@")[0] || currentUser?.uid;
 
   const sendMessage = async () => {
-    const auth = getAuth();
-    const user = auth.currentUser;
-    if (!user || !inputText.trim()) return;
-
-    const encryptedText = CryptoJS.AES.encrypt(inputText.trim(), secretKey).toString();
-    const chatRef = ref(realtimeDb, "Chat/messages");
-
-    await push(chatRef, {
-      senderId: user.email?.split("@")[0] || user.uid,
-      text: encryptedText,
-      timestamp: Date.now(),
-    });
-
-    setInputText("");
+    const user = getAuth().currentUser;
+    const text = inputText.trim();
+    if (!user || !text || text.length > MAX_TEXT || sendLock.current) return;
+    sendLock.current = true;
+    setSending(true);
+    setSendError("");
+    try {
+      await push(ref(realtimeDb, chatPath), {
+        senderId: user.email?.split("@")[0] || user.uid,
+        text: encodeChatText(text),
+        timestamp: serverTimestamp(),
+      });
+      setInputText((draft) => draft.trim() === text ? "" : draft);
+    } catch {
+      setSendError("Не удалось отправить сообщение. Черновик сохранён, попробуйте снова.");
+    } finally {
+      sendLock.current = false;
+      setSending(false);
+    }
   };
 
   useEffect(() => {
-    const chatRef = ref(realtimeDb, "Chat/messages");
-
+    if (!isShow || !myId) return;
+    setLoading(true);
+    setReadError("");
+    setMessages([]);
+    const chatRef = query(ref(realtimeDb, chatPath), orderByChild("timestamp"), limitToLast(100));
     const unsubscribe = onValue(chatRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data) return setMessages([]);
-
-      const messagesArray = Object.entries(data).map(([key, value]: any) => {
-        let decryptedText = "";
-
-        try {
-          const bytes = CryptoJS.AES.decrypt(value.text, secretKey);
-          decryptedText = bytes.toString(CryptoJS.enc.Utf8);
-          if (!decryptedText) throw new Error("Empty");
-        } catch (err) {
-          decryptedText = "[некорректное сообщение]";
-        }
-
-        return {
-          id: key,
-          userID: value.senderId,
-          userName: value.senderId,
-          body: decryptedText,
-          createdAt: new Date(value.timestamp || Date.now()),
-          role: "User" as "User",
-        };
+      const next: ChatMessage[] = [];
+      snapshot.forEach((child) => {
+        const value = child.val();
+        if (!value || typeof value !== "object") return;
+        const id = child.key;
+        if (!id) return;
+        const sender = typeof value.senderId === "string" && value.senderId.length ? value.senderId : "Неизвестный пользователь";
+        const stamp = typeof value.timestamp === "number" && Number.isFinite(value.timestamp) &&
+          value.timestamp > 0 && value.timestamp <= 8.64e15 ? value.timestamp : 0;
+        next.push({
+          id, userID: sender, userName: sender,
+          body: decodeChatText(value.text) ?? "Сообщение не удалось прочитать",
+          createdAt: new Date(stamp), role: "User",
+        });
       });
-
-      messagesArray.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-      setMessages(messagesArray.slice(-100));
+      next.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+      setMessages(next);
+      setLoading(false);
+    }, () => {
+      setReadError("Не удалось загрузить сообщения. Проверьте подключение и права доступа.");
+      setLoading(false);
     });
-
-    return () => unsubscribe();
-  }, []);
+    return unsubscribe;
+  }, [isShow, myId]);
 
   return (
-    <Sidebar visible={isShow} position="right" onHide={() => setIsShow(false)} className="w:20rem@md w:30rem@lg">
-      <div className="h:full flex flex:col">
-        <div className="flex:1 overflow:auto p:10">
+    <Sidebar visible={isShow} position="right" onHide={() => setIsShow(false)}
+      className="sumi-chat-sidebar" header="Чат Sumi-co">
+      <div className="sumi-chat">
+        <div className="sumi-chat__notice">Общий чат · последние 100 сообщений</div>
+        <div className="sumi-chat__messages" role="log" aria-live="polite" aria-label="Сообщения">
+          {loading && <p role="status">Загрузка сообщений…</p>}
+          {readError && <p role="alert" className="sumi-chat__error">{readError}</p>}
+          {!loading && !readError && messages.length === 0 && <p>Сообщений пока нет.</p>}
           {messages.map((msg) => (
-            <div key={msg.id} className="bg:#fff mb:10 p:10 r:8 shadow-sm">
-              <strong>{msg.userName}</strong>
+            <article key={msg.id} className={`sumi-chat__message ${msg.userID === myId ? "sumi-chat__message--self" : ""}`}>
+              <strong>{msg.userID === myId ? "Вы" : msg.userName}</strong>
               <p>{msg.body}</p>
-              <small className="f:12 f:gray">{moment(msg.createdAt).format("HH:mm:ss")}</small>
-            </div>
+              <small>{msg.createdAt.getTime() ? msg.createdAt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "Время неизвестно"}</small>
+            </article>
           ))}
         </div>
-        <div className="p:10 flex gap:10">
-          <InputText
-            className="flex:1"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Введите сообщение..."
-          />
-          <Button icon="pi pi-send" className="p-button-success" onClick={sendMessage} />
-        </div>
+        {sendError && <p role="alert" className="sumi-chat__error">{sendError}</p>}
+        <form className="sumi-chat__form" onSubmit={(e) => { e.preventDefault(); void sendMessage(); }}>
+          <InputText aria-label="Текст сообщения" value={inputText}
+            maxLength={MAX_TEXT} onChange={(e) => setInputText(e.target.value)}
+            placeholder="Введите сообщение…" />
+          <Button type="submit" icon="pi pi-send" aria-label="Отправить сообщение"
+            className="p-button-success" loading={sending} disabled={sending || !inputText.trim() || !myId} />
+        </form>
       </div>
     </Sidebar>
   );
