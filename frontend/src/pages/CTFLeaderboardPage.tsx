@@ -1,118 +1,47 @@
 import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { db } from "../firebase";
+import { LeaderboardView } from "./ctf-leaderboard/LeaderboardView";
+import { fromLegacyProfile, LeaderboardEntry } from "./ctf-leaderboard/leaderboardData";
+import { useLeaderboardViewer } from "./ctf-leaderboard/useLeaderboardViewer";
 
-type UserEntry = {
-  uid: string;
-  points: number;
-  firstName?: string;
-  lastName?: string;
-};
-
+/** Reusable view for alternate authenticated score sources; this route remains the legacy ranking. */
 export default function CTFLeaderboardPage() {
-  const [users, setUsers] = useState<UserEntry[]>([]);
+  const viewer = useLeaderboardViewer();
+  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const fetchLeaderboard = async () => {
-      const snapshot = await getDocs(collection(db, "users"));
-      const data: UserEntry[] = [];
-
-      snapshot.forEach((docSnap) => {
-        const u = docSnap.data();
-        data.push({
-          uid: u.uid,
-          points: u.points || 0,
-          firstName: u.firstName || "Аноним",
-          lastName: u.lastName || "",
-        });
-      });
-
-      data.sort((a, b) => b.points - a.points);
-      setUsers(data);
+    if (!viewer.ready) return;
+    let active = true;
+    setEntries([]);
+    setError(null);
+    setLoading(true);
+    if (!viewer.uid) {
+      setError("Войдите в свой аккаунт, чтобы посмотреть результаты.");
       setLoading(false);
-    };
+      return;
+    }
+    getDocs(collection(db, "users"))
+      .then(snapshot => {
+        if (active) setEntries(snapshot.docs.map(item => fromLegacyProfile(item.id, item.data())));
+      })
+      .catch(() => {
+        if (active) setError("Не удалось получить результаты. Проверьте подключение или попробуйте позже.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [viewer.ready, viewer.uid, attempt]);
 
-    fetchLeaderboard();
-  }, []);
-
-  if (loading) return <p>Загрузка лидерборда...</p>;
-
-  return (
-    <div style={styles.container}>
-      <h2 style={styles.title}>🏆 Рейтинг участников</h2>
-
-      <table style={styles.table}>
-        <thead>
-          <tr>
-            <th style={styles.th}>Место</th>
-            <th style={styles.th}>Имя</th>
-            <th style={styles.th}>Очки</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user, index) => (
-            <tr
-              key={user.uid}
-              onClick={() => navigate(`/ctf/user/${user.uid}`)}
-              style={{ ...styles.tr, cursor: "pointer" }}
-            >
-              <td style={styles.td}>
-                {index === 0 && "🥇"}
-                {index === 1 && "🥈"}
-                {index === 2 && "🥉"}
-                {index > 2 && index + 1}
-              </td>
-              <td style={styles.td}>
-                {user.lastName} {user.firstName?.[0]}.
-              </td>
-              <td style={styles.td}>{user.points}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <LeaderboardView
+    entries={entries}
+    viewer={viewer}
+    loading={!viewer.ready || loading}
+    error={error}
+    onRetry={() => setAttempt(value => value + 1)}
+    sourceLabel="CTF · прежние задания"
+    sourceNote="Баллы прежнего раздела CTF (Firestore). Они отображаются отдельно и не суммируются с результатами новых заданий."
+  />;
 }
-
-const styles = {
-  container: {
-    padding: "40px",
-    background: "#f3f4f6",
-    minHeight: "100vh",
-    fontFamily: "sans-serif",
-    display: "flex",
-    flexDirection: "column" as const,
-    alignItems: "center" as const,
-  },
-  title: {
-    fontSize: "28px",
-    marginBottom: "30px",
-    textAlign: "center" as const,
-  },
-  table: {
-    width: "100%",
-    maxWidth: "700px",
-    borderCollapse: "collapse" as const,
-    backgroundColor: "#fff",
-    boxShadow: "0 6px 12px rgba(0,0,0,0.05)",
-  },
-  th: {
-    padding: "14px",
-    background: "#e5e7eb",
-    textAlign: "left" as const,
-    fontWeight: "bold",
-    fontSize: "16px",
-    borderBottom: "1px solid #ccc",
-  },
-  td: {
-    padding: "12px",
-    borderBottom: "1px solid #eee",
-    fontSize: "15px",
-  },
-  tr: {
-    transition: "background-color 0.2s",
-  },
-};

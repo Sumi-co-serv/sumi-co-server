@@ -1,0 +1,20 @@
+{
+  "name": "sumi-co-ctf-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Verified educational CTF API with Firebase authentication and MySQL scoring",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "demo": "node src/demo.js",
+    "migrate": "node src/migrate.js",
+    "catalog": "node src/export-catalog.js",
+    "test": "node --test",
+    "test:mysql": "RUN_MYSQL_INTEGRATION=1 node --test test/mysql.integration.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0",
+    "mysql2": "^3.15.3"
+  }
+}

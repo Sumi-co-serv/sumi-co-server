@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { db } from "../firebase";
 import { getAuth } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { PAGES } from "../constants/pages";
+import { doc, getDoc } from "firebase/firestore";
 import "./ctf-presentation/ctf-presentation.css";
 
 export default function CTFLevelPage() {
@@ -45,84 +44,20 @@ export default function CTFLevelPage() {
     })();
   }, [id]);
 
-  // Обновление данных пользователя из Firestore
-  const refreshUserData = async () => {
-    try {
-      const auth = getAuth();
-      const user = auth.currentUser;
-      if (!user) return;
-
-      const userRef = doc(db, "users", user.uid);
-      const usrSnap = await getDoc(userRef);
-      if (usrSnap.exists()) setUserData(usrSnap.data());
-    } catch (error) {
-      console.error("Ошибка при обновлении данных пользователя:", error);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Legacy archive: answers can be checked as practice, but no client-side
+  // points/history writes. Verified scoring is available only in CTF v2.
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!level) return;
-
-    const auth = getAuth();
-    const user = auth.currentUser;
-    if (!user) {
-      alert("Пожалуйста, войдите в систему.");
-      return;
-    }
-
+    if (!level || !getAuth().currentUser) return;
     if (userData?.completed?.includes(Number(id))) {
       setStatus("already");
       return;
     }
-
-    const trimmed = flagInput.trim();
-
-    if (trimmed === level.flag) {
+    if (typeof level.flag === "string" && flagInput.trim() === level.flag) {
       setStatus("correct");
-
-      try {
-        const userRef = doc(db, "users", user.uid);
-        const snap = await getDoc(userRef);
-        const prev = snap.exists()
-          ? snap.data()
-          : { currentLevel: 1, points: 0, completed: [], history: [] };
-
-        const updatedPoints = (prev.points || 0) + (level.points || 0);
-        const updatedCompleted = [...new Set([...(prev.completed || []), Number(id)])];
-
-        const newHistoryEntry = {
-          level: Number(id),
-          timestamp: new Date().toISOString(),
-          points: level.points,
-          totalPoints: updatedPoints,
-          failedAttempts: failCount,
-          category: level.category || "CTF",
-        };
-
-        const updatedHistory = [...(prev.history || []), newHistoryEntry];
-
-        await setDoc(
-          userRef,
-          {
-            ...prev,
-            uid: user.uid,
-            currentLevel: level.id,
-            points: updatedPoints,
-            completed: updatedCompleted,
-            history: updatedHistory,
-          },
-          { merge: true }
-        );
-
-        await refreshUserData();
-      } catch (error) {
-        console.error("Ошибка при сохранении прогресса:", error);
-        alert("Ошибка при сохранении результатов. Попробуйте позже.");
-      }
     } else {
       setStatus("wrong");
-      setFailCount((c) => c + 1);
+      setFailCount(c => c + 1);
     }
   };
 
@@ -156,15 +91,16 @@ export default function CTFLevelPage() {
         borderTop: `8px solid ${getColor((level.category || "").toLowerCase())}`,
       }}
     >
-      <Link to={PAGES.CTF.INDEX} style={{ color: "#2563eb", textDecoration: "none" }}>
+      <Link to="/ctf/legacy" style={{ color: "#2563eb", textDecoration: "none" }}>
         ← Назад к списку
       </Link>
       <h2 style={{ marginTop: 20 }}>
         🧩 Уровень {level.id}: {level.title}
       </h2>
+      <p role="note" style={{color:"#77540d",background:"#fff5dc",padding:12,borderRadius:8}}>Архив: результат здесь проверяется только для тренировки. Новые баллы начисляются сервером в <Link to="/ctf">CTF 2.0</Link>.</p>
       {level.points && (
         <div style={{ marginBottom: 6, color: "#64748b" }}>
-          Стоимость: {level.points} очк.
+          Архивная стоимость: {level.points} очк.
         </div>
       )}
       <div style={{ marginBottom: 12, fontStyle: "italic", color: "#64748b" }}>
@@ -226,7 +162,7 @@ export default function CTFLevelPage() {
       )}
 
       {(status === "correct" || isCompleted) && (
-        <p style={{ color: "green", marginTop: 12 }}>✅ Уровень уже пройден.</p>
+        <p style={{ color: "green", marginTop: 12 }}>✓ {isCompleted ? "Уровень ранее пройден." : "Верный ответ (тренировка без начисления баллов)."}</p>
       )}
       {status === "wrong" && (
         <p style={{ color: "red", marginTop: 12 }}>

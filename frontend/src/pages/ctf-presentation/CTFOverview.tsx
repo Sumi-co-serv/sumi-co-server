@@ -38,7 +38,7 @@ export function CTFOverview({ grouped, userData }: Props) {
             <p className="ctf-eyebrow"><span aria-hidden="true" /> УЧЕБНАЯ ПЛАТФОРМА</p>
             <h1>CTF Задания</h1>
             <p className="ctf-hero-copy">
-              Выбирайте категорию, открывайте уровни и следите за своим прогрессом в практических заданиях.
+              Архив прежних тренировок. Исторический прогресс сохранён, новые проверенные баллы начисляются в CTF 2.0.
             </p>
           </div>
           <div className="ctf-summary">
@@ -50,6 +50,8 @@ export function CTFOverview({ grouped, userData }: Props) {
           </div>
         </header>
 
+        <div className="ctf-section-intro"><Link to="/ctf" className="ctf-back">← Новая лаборатория CTF 2.0</Link>
+        </div>
         <div className="ctf-section-intro">
           <h2>Категории</h2>
           <span>Выберите уровень, чтобы продолжить</span>

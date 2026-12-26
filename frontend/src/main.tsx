@@ -31,7 +31,9 @@ import  ProfilePage  from "./pages/ProfilePage.tsx";
 import { StudentCompetitionsPage } from "./pages/students/StudentCompetitionsPage.tsx";
 import { StudentCourseLessons } from "./pages/students/StudentCourseLessons.tsx";
 import { StudentAuthRegistrationPage } from "./pages/students/auth/StudentAuthRegistrationPage.tsx";
-import CTFTestWrite from "./pages/ctf/CTFTestWrite";
+import CTFTrainingPage from "./pages/ctf-v2/CTFTrainingPage";
+import CTFChallengePage from "./pages/ctf-v2/CTFChallengePage";
+import CTFCombinedLeaderboardPage, { CTFVerifiedProfile } from "./pages/ctf-v2/CTFCombinedLeaderboardPage";
 import CTFDoPage from "./pages/CTFDoPage";
 import SecretFlag88 from './pages/ctf/SecretFlag88.tsx';
 import StudentForgotPasswordPage from "./pages/students/auth/StudentForgotPasswordPage";
@@ -48,15 +50,18 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <Routes>
           <Route element={<StudentAuthRegistrationPage />}path={PAGES.AUTH.STUDENT}/>
-            <Route path={PAGES.CTF.LEVEL} element={<CTFLevelPage />} />
-            <Route path={PAGES.CTF.INDEX} element={<CTFPage />} />
-            <Route path={PAGES.CTF.LEADERBOARD} element={<CTFLeaderboardPage />} />
-            <Route path={PAGES.CTF.USER_STATS} element={<CTFUserStatsPage />} />
-            <Route path={PAGES.CTF.DO} element={<CTFDoPage />} />
+            <Route path={PAGES.CTF.LEVEL} element={<PrivateRoute><CTFLevelPage /></PrivateRoute>} />
+            <Route path={PAGES.CTF.INDEX} element={<PrivateRoute><CTFTrainingPage /></PrivateRoute>} />
+            <Route path="/ctf/challenges/:id" element={<PrivateRoute><CTFChallengePage /></PrivateRoute>} />
+            <Route path="/ctf/legacy" element={<PrivateRoute><CTFPage /></PrivateRoute>} />
+            <Route path={PAGES.CTF.LEADERBOARD} element={<PrivateRoute><CTFCombinedLeaderboardPage /></PrivateRoute>} />
+            <Route path="/ctf/v2/user/:uid" element={<PrivateRoute><CTFVerifiedProfile /></PrivateRoute>} />
+            <Route path="/ctf/legacy/leaderboard" element={<PrivateRoute><CTFLeaderboardPage /></PrivateRoute>} />
+            <Route path={PAGES.CTF.USER_STATS} element={<PrivateRoute><CTFUserStatsPage /></PrivateRoute>} />
+            <Route path={PAGES.CTF.DO} element={<PrivateRoute><CTFDoPage /></PrivateRoute>} />
             <Route path="/login" element={<StudentLoginPage />} />
             {/* <Route path={PAGES.CTF.ADMIN} element={<CTFAdminPage />} /> */}
-            <Route path={PAGES.CTF.SECRET_FLAG} element={<SecretFlag88 />} />
-            <Route path={PAGES.CTF.TEST_WRITE} element={<CTFTestWrite />} />
+            <Route path={PAGES.CTF.SECRET_FLAG} element={<PrivateRoute><SecretFlag88 /></PrivateRoute>} />
             <Route path="/forgot-password" element={<StudentForgotPasswordPage />} />
 
             <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>

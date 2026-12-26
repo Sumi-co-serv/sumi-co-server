@@ -7,7 +7,7 @@ export default function CTFDoPage() {
 
   return (
     <div style={{ padding: 40, width: "100%", minHeight: "100vh", background: "#f2f4fa", margin: "0 auto", borderRadius: 18 }}>
-      <Link to="/ctf" style={{ color: "#2563eb", textDecoration: "none" }}>← Назад к заданиям</Link>
+      <Link to="/ctf/legacy" style={{ color: "#2563eb", textDecoration: "none" }}>← Назад к заданиям</Link>
       <h2 style={{ marginTop: 20, marginBottom: -140 }}>Интерактивное задание</h2>
       {TaskComponent ? (
         <TaskComponent />
