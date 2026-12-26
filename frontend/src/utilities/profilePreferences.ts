@@ -11,6 +11,7 @@ export const PROFILE_FIELDS = {
 } as const;
 
 export type StudentProfile = { -readonly [K in keyof typeof PROFILE_FIELDS]: string };
+export const PROFILE_AVATAR_CHANGED = "sumi-co:profile-avatar-changed";
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const MAX_AVATAR_LENGTH = 200_000;
 

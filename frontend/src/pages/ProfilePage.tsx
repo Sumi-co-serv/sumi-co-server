@@ -6,7 +6,7 @@ import { auth, db } from "../firebase";
 import { userRecoilState } from "../recoils/user";
 import { UserRole } from "../types/user";
 import {
-  PROFILE_EMOJI, PROFILE_FIELDS, makeLocalAvatar, normalizeProfile,
+  PROFILE_EMOJI, PROFILE_FIELDS, PROFILE_AVATAR_CHANGED, makeLocalAvatar, normalizeProfile,
   profileChanges, readLocalAvatar, saveLocalAvatar, type StudentProfile,
 } from "../utilities/profilePreferences";
 import "./ProfilePage.css";
@@ -134,11 +134,13 @@ export default function ProfilePage() {
       if (photo !== savedPhoto) {
         try { saveLocalAvatar(window.localStorage, uid, photo); }
         catch {
+          window.dispatchEvent(new CustomEvent(PROFILE_AVATAR_CHANGED, { detail: uid }));
           setError("Текстовые данные проверены и сохранены, но браузер не сохранил фото. Повторите попытку или отмените только изменение фото.");
           return;
         }
       }
       setSavedPhoto(photo);
+      window.dispatchEvent(new CustomEvent(PROFILE_AVATAR_CHANGED, { detail: uid }));
       setEditing(false);
       setSuccess("Профиль сохранён.");
     } catch {

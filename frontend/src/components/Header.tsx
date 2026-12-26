@@ -10,6 +10,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import logoIcon from "../assets/svg/logo.svg";
 import { PAGES } from "../constants/pages.ts";
+import { normalizeProfile, profileAvatarKey, readLocalAvatar, PROFILE_AVATAR_CHANGED } from "../utilities/profilePreferences";
 
 export const Header: FC = () => {
   const notificationsOverlayPanel = useRef<OverlayPanel | null>(null);
@@ -18,25 +19,32 @@ export const Header: FC = () => {
 
   const [userName, setUserName] = useState("Загрузка...");
   const [points, setPoints] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true); // добавим явную загрузку
+  const [loading, setLoading] = useState(true);
+  const [avatarEmoji, setAvatarEmoji] = useState("");
+  const [avatarPhoto, setAvatarPhoto] = useState<string | null>(null);
 
   useEffect(() => {
     const auth = getAuth();
     let active = true;
     let request = 0;
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const refresh = async (user: typeof auth.currentUser) => {
       const token = ++request;
       setLoading(true);
       try {
+        setAvatarEmoji("");
+        let photo: string | null = null;
+        if (user) { try { photo = readLocalAvatar(window.localStorage, user.uid); } catch { /* optional local storage */ } }
+        setAvatarPhoto(photo);
         if (!user) {
           setUserName("Не авторизован");
           setPoints(null);
           return;
         }
         const userSnap = await getDoc(doc(db, "users", user.uid));
-        if (!active || token !== request) return;
+        if (!active || token !== request || auth.currentUser?.uid !== user.uid) return;
         if (userSnap.exists()) {
           const data = userSnap.data();
+          setAvatarEmoji(normalizeProfile(data).avatarEmoji);
           const first = typeof data.firstName === "string" ? data.firstName.trim() : "";
           const last = typeof data.lastName === "string" ? data.lastName.trim() : "";
           setUserName([last, first ? first[0] + "." : ""].filter(Boolean).join(" ") || "Ученик");
@@ -50,11 +58,26 @@ export const Header: FC = () => {
       } finally {
         if (active && token === request) setLoading(false);
       }
-    }, () => {
+    };
+    const unsubscribe = onAuthStateChanged(auth, refresh, () => {
       ++request;
+      setAvatarPhoto(null); setAvatarEmoji("");
       if (active) { setUserName("Профиль недоступен"); setPoints(null); setLoading(false); }
     });
-    return () => { active = false; ++request; unsubscribe(); };
+    const changed = (event: Event) => {
+      const user = auth.currentUser;
+      if (user && (event as CustomEvent<string>).detail === user.uid) void refresh(user);
+    };
+    const storageChanged = (event: StorageEvent) => {
+      const user = auth.currentUser;
+      if (user && (event.key === profileAvatarKey(user.uid) || event.key === null)) void refresh(user);
+    };
+    window.addEventListener(PROFILE_AVATAR_CHANGED, changed);
+    window.addEventListener("storage", storageChanged);
+    return () => { active = false; ++request; unsubscribe();
+      window.removeEventListener(PROFILE_AVATAR_CHANGED, changed);
+      window.removeEventListener("storage", storageChanged);
+    };
   }, []);
 
   const avatarMenuItems: MenuItem[] = [
@@ -105,7 +128,9 @@ export const Header: FC = () => {
           onClick={(event) => avatarMenuRef.current?.toggle(event)}
         >
           <Avatar
-            icon="pi pi-user"
+            image={avatarPhoto ?? undefined}
+            label={!avatarPhoto && avatarEmoji ? avatarEmoji : undefined}
+            icon={!avatarPhoto && !avatarEmoji ? "pi pi-user" : undefined}
             shape="circle"
             className="w:45 h:45 f:#566F9E bg:#fff f:18 mr:10"
           />
