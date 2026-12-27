@@ -1,0 +1,5 @@
+# Copy to .dev.vars only for local development; do not commit actual values.
+# Use at least 32 random bytes for the secret. Never put it into the frontend.
+CTF_SECRET=
+# Public Web API key belonging to Firebase project sumi-co (not a service-account key).
+FIREBASE_WEB_API_KEY=

@@ -1,0 +1,16 @@
+name = "sumi-co-ctf"
+main = "src/index.js"
+compatibility_date = "2025-04-15"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://sumi-co.web.app,https://sumi-co.firebaseapp.com"
+
+# Replace the placeholder UUID after explicitly creating a D1 database in the
+# user's Cloudflare Free account. This placeholder is only usable for local tests.
+[[d1_databases]]
+binding = "DB"
+database_name = "ctf-sql"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

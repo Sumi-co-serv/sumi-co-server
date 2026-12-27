@@ -24,7 +24,10 @@ export const getCTFApiBase = (config: string | undefined, dev = false): string |
     return u.origin + u.pathname.replace(/\/+$/, "") + "/api/ctf";
   } catch { return null; }
 };
-export const CTF_API_BASE = getCTFApiBase(env.VITE_CTF_API_URL, Boolean(env.DEV));
+// This production endpoint belongs to the Sumi-co Cloudflare account.
+// An explicit empty VITE_CTF_API_URL disables online CTF for rollback/preview.
+const PRODUCTION_CTF_ORIGIN = "https://sumi-co-ctf.sumi-co-ctf-worker.workers.dev";
+export const CTF_API_BASE = getCTFApiBase(env.VITE_CTF_API_URL ?? (env.PROD ? PRODUCTION_CTF_ORIGIN : undefined), Boolean(env.DEV));
 
 export class CTFError extends Error {
   constructor(public readonly code: "unconfigured" | "auth" | "network" | "rate" | "server" | "invalid") {
