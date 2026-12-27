@@ -88,7 +88,7 @@ test('actual bundled Worker with Workerd, mocked Google Auth, real isolated D1 m
     assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
     const list=await call('/api/ctf/challenges');
     assert.equal(list.status,200);
-    assert.equal(list.data.challenges.length,20);
+    assert.equal(list.data.challenges.length,44);
     assert.ok(list.data.challenges.every(c=>!c.solved&&!Object.hasOwn(c,'answer')&&!Object.hasOwn(c,'artifact')&&!Object.hasOwn(c,'hints')));
     assert.equal(list.headers.get('Cache-Control'),'no-store');
     const detail=await call('/api/ctf/challenges/v2-001');
@@ -110,6 +110,12 @@ test('actual bundled Worker with Workerd, mocked Google Auth, real isolated D1 m
     const board=(await call('/api/ctf/leaderboard')).data;
     assert.deepEqual(board,{users:[{uid:uidA,displayName:'Offline '+uidA,points:100,solvedCount:1}]});
     assert.equal(Object.hasOwn(board.users[0],'email'),false);
+    const classic=await call('/api/ctf/challenges/v2-021');
+    assert.equal(classic.status,200);assert.equal(classic.data.challenge.legacyLevel,1);
+    const recovered=classic.data.challenge.artifact.match(/data-state="review" data-ref="([^"]+)"/)[1];
+    assert.deepEqual((await call('/api/ctf/challenges/v2-021/submit',{body:{answer:recovered}})).data,{status:'correct',points:100,totalPoints:200});
+    assert.deepEqual((await call('/api/ctf/me')).data,{points:200,solvedCount:2,completed:['v2-001','v2-021']});
+    assert.deepEqual((await call('/api/ctf/challenges/v2-021/submit',{body:{answer:recovered}})).data,{status:'already',points:0,totalPoints:200});
     const store=new D1Store(db);
     const u='direct-d1-concurrency';
     const direct=await Promise.all(Array.from({length:20},()=>store.award(u,'D1 test','v2-002',100,ts)));

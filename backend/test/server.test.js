@@ -83,10 +83,10 @@ test('CORS exact origins only, malformed preflight and unauthenticated requests 
   });
 });
 
-test('all 20 tasks: authenticated details, wrong answers, correct awards, no duplicates, users isolated',async ()=>{
+test('all 44 tasks: authenticated details, wrong answers, correct awards, no duplicates, users isolated',async ()=>{
   await fixture(async call=>{
     const listing=await call('/api/ctf/challenges');
-    assert.equal(listing.status,200);assert.equal(listing.data.challenges.length,20);
+    assert.equal(listing.status,200);assert.equal(listing.data.challenges.length,44);
     assert.ok(listing.data.challenges.every(c=>!c.solved&&!Object.hasOwn(c,'answer')&&!Object.hasOwn(c,'hints')));
     let total=0;
     for(const id of challengeIds) {
@@ -104,12 +104,12 @@ test('all 20 tasks: authenticated details, wrong answers, correct awards, no dup
       assert.equal((await call(endpoint)).data.challenge.solved,true);
     }
     assert.equal(total,metadata.reduce((n,c)=>n+c.points,0));
-    assert.deepEqual((await call('/api/ctf/me')).data,{points:total,solvedCount:20,completed:challengeIds});
+    assert.deepEqual((await call('/api/ctf/me')).data,{points:total,solvedCount:44,completed:challengeIds});
     assert.deepEqual((await call('/api/ctf/me',{token:bob})).data,{points:0,solvedCount:0,completed:[]});
     assert.notEqual((await call('/api/ctf/challenges/v2-002',{token:bob})).data.challenge.artifact,
       (await call('/api/ctf/challenges/v2-002')).data.challenge.artifact);
     const leader=(await call('/api/ctf/leaderboard',{token:bob})).data;
-    assert.deepEqual(leader,{users:[{uid:alice,displayName:'Тестовый участник А',points:total,solvedCount:20}]});
+    assert.deepEqual(leader,{users:[{uid:alice,displayName:'Тестовый участник А',points:total,solvedCount:44}]});
   });
 });
 

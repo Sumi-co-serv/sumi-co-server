@@ -96,21 +96,22 @@ export function solveArtifact(id, a) {
   }
 }
 
-test('20 distinct visible metadata records; exported preview has no instances or values',()=>{
-  assert.equal(challengeIds.length,20);
-  assert.equal(new Set(challengeIds).size,20);
+test('44 distinct visible metadata records; exported preview has no instances or values',()=>{
+  assert.equal(challengeIds.length,44);
+  assert.equal(new Set(challengeIds).size,44);
   assert.deepEqual(JSON.parse(readFileSync(new URL('../catalog.public.json', import.meta.url),'utf8')),metadata);
   const categories=new Set(metadata.map(m=>m.category));
   assert.deepEqual([...categories].sort(),['crypto','forensics','osint','pwn','sql','web']);
   for (const c of metadata) {
-    assert.deepEqual(Object.keys(c).sort(),['id','title','category','difficulty','points','description'].sort());
+    assert.deepEqual(Object.keys(c).sort(),['id','title','category','difficulty','points','description',...(c.legacyLevel===undefined?[]:['legacyLevel'])].sort());
+    assert.equal(c.legacyLevel,Number(c.id.slice(-3))>20?Number(c.id.slice(-3))-20:undefined);
     assert.equal(c.points,{easy:100,medium:200,hard:300}[c.difficulty]);
   }
 });
 
 test('all 20 tasks are independently solvable across 12 distinct fictional users and rotate by secret',()=>{
   for(let n=1;n<=12;n++){
-    for (const id of challengeIds) {
+    for (const id of challengeIds.slice(0,20)) {
       const uid='test-'+n;
       const instance=getInstance('independent-test-key',uid,id);
       assert.equal(normalizeAnswer(solveArtifact(id,instance.artifact)),normalizeAnswer(instance.answer),id);
@@ -122,7 +123,7 @@ test('all 20 tasks are independently solvable across 12 distinct fictional users
       assert.equal(pub.solved,false);
     }
   }
-  for(const id of challengeIds) {
+  for(const id of challengeIds.slice(0,20)) {
     const a=getInstance('independent-test-key','alice',id);
     const b=getInstance('independent-other-key','alice',id);
     const c=getInstance('independent-test-key','bob',id);

@@ -11,6 +11,7 @@ export type Challenge = {
   artifact?: string;
   hints?: string[];
   solved?: boolean;
+  legacyLevel?: number;
 };
 export type CTFProgress = { points: number; solvedCount: number; completed: string[] };
 export type CTFRank = { uid: string; displayName: string; points: number; solvedCount: number };
@@ -61,7 +62,7 @@ async function request<T>(path: string, method: "GET"|"POST", body?: unknown, de
 const validChallenge = (c: unknown): c is Challenge => {
   if (!c || typeof c !== "object") return false;
   const x = c as Partial<Challenge>;
-  return typeof x.id === "string" && /^v2-\d{3}$/.test(x.id) && typeof x.title === "string" && typeof x.category === "string" && ["easy","medium","hard"].includes(x.difficulty || "") && typeof x.points === "number" && Number.isSafeInteger(x.points) && x.points > 0 && typeof x.description === "string" && (x.artifact === undefined || typeof x.artifact === "string") && (x.hints === undefined || (Array.isArray(x.hints) && x.hints.every(h=>typeof h === "string")));
+  return typeof x.id === "string" && /^v2-\d{3}$/.test(x.id) && typeof x.title === "string" && typeof x.category === "string" && ["easy","medium","hard"].includes(x.difficulty || "") && typeof x.points === "number" && Number.isSafeInteger(x.points) && x.points > 0 && typeof x.description === "string" && (x.legacyLevel === undefined || (Number.isSafeInteger(x.legacyLevel) && x.legacyLevel >= 1 && x.legacyLevel <= 24)) && (x.artifact === undefined || typeof x.artifact === "string") && (x.hints === undefined || (Array.isArray(x.hints) && x.hints.every(h=>typeof h === "string")));
 };
 function validScore(n: unknown): n is number { return typeof n === "number" && Number.isSafeInteger(n) && n >= 0; }
 export const ctfApi = {

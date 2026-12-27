@@ -39,10 +39,10 @@ test("detail artifact and list shape; handle rate limit",async()=>{
  assert.deepEqual(await ctfApi.detail("v2-001",deps),challenge);
  await assert.rejects(ctfApi.submit("v2-001","wrong",{...deps,fetcher:async()=>new Response("",{status:429})}),e=>e.code==="rate");
 });
-test("preview has exactly 20 metadata-only challenges; unsafe legacy routes absent",async()=>{
+test("preview has exactly 44 metadata-only challenges; unsafe legacy routes absent",async()=>{
  const meta=JSON.parse(await readFile(join(frontend,"src/pages/ctf-v2/catalog.json"),"utf8"));
- assert.equal(meta.length,20);assert.equal(new Set(meta.map(c=>c.id)).size,20);
- for(const c of meta)assert.deepEqual(Object.keys(c).sort(),["id","title","category","difficulty","points","description"].sort());
+ assert.equal(meta.length,44);assert.equal(new Set(meta.map(c=>c.id)).size,44);
+ for(const c of meta)assert.deepEqual(Object.keys(c).sort(),["id","title","category","difficulty","points","description",...(c.legacyLevel===undefined?[]:["legacyLevel"])].sort());
  const routes=await readFile(join(frontend,"src/main.tsx"),"utf8");
  assert.doesNotMatch(routes,/path=\{PAGES\.CTF\.TEST_WRITE\}/);
  for(const file of ["Level5XSS.tsx","Level6XSSBase64.tsx","LegacySafeWeb.tsx"])assert.doesNotMatch(await readFile(join(frontend,"src/pages/ctf",file),"utf8"),/dangerouslySetInnerHTML/);

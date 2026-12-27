@@ -34,10 +34,18 @@ try{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await act(async()=>{render();});
  await act(async()=>{await wait(150);});
+ assert.equal(document.querySelectorAll(".cv2-card").length,44);
+ const collections=document.querySelectorAll(".cv2-collections button");
+ await act(async()=>{collections[2].click()});
+ assert.equal(document.querySelectorAll(".cv2-card").length,24);
+ assert.ok(document.querySelector('a[href="/ctf/challenges/v2-021"]'));
+ await act(async()=>{collections[1].click()});
  assert.equal(document.querySelectorAll(".cv2-card").length,20);
+ await act(async()=>{collections[0].click()});
+ assert.equal(document.querySelectorAll(".cv2-card").length,44);
  const select=document.querySelectorAll(".cv2-filters select")[1];
  await act(async()=>{select.value="easy";select.dispatchEvent(new win.Event("change",{bubbles:true}));});
- assert.ok(document.querySelectorAll(".cv2-card").length<20);
+ assert.ok(document.querySelectorAll(".cv2-card").length<44);
  await act(async()=>{select.value="all";select.dispatchEvent(new win.Event("change",{bubbles:true}));});
  const link=document.querySelector('a[href="/ctf/challenges/v2-001"]');
  assert.ok(link);
@@ -55,6 +63,6 @@ try{
  await act(async()=>{document.querySelector('a[href="/ctf"]').dispatchEvent(new win.MouseEvent("click",{bubbles:true,cancelable:true,button:0}));});
  await act(async()=>{await wait(150);});
  assert.match(document.querySelector('a[href="/ctf/challenges/v2-001"]').textContent,/Решено/);
- console.log("PASS: actual HTTP demo backend → authenticated catalog (20) → difficulty filter → task detail → form → server scoring → refreshed solved state");
+ console.log("PASS: actual HTTP demo backend → authenticated catalog (44, modern/classic tabs) → difficulty filter → task detail → form → server scoring → refreshed solved state");
  await act(async()=>root.unmount());win.close();
 }finally{server.closeAllConnections();await new Promise(r=>server.close(r));await rm(scratch,{recursive:true,force:true});}

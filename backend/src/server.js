@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { timingSafeEqual, createHash } from 'node:crypto';
-import { challengeIds, getInstance, normalizeAnswer, asPublic } from './catalog.js';
+import { metadata, getInstance, normalizeAnswer, asPublic } from './catalog.js';
 
 const BODY_LIMIT=4096;
 const routes = {
@@ -138,7 +138,7 @@ export function createCtfServer({ store, authenticate, secret, allowedOrigins, a
       if (path===routes.leaderboard) return respond(res,200,{users:await store.leaderboard()});
       if (path===routes.list) {
         const done=new Set((await store.me(user.uid)).completed);
-        return respond(res,200,{challenges:challengeIds.map(id=>asPublic(getInstance(secret,user.uid,id),done.has(id)))});
+        return respond(res,200,{challenges:metadata.map(challenge=>({...challenge,solved:done.has(challenge.id)}))});
       }
       const id=(detailMatch||submitMatch)[1];
       const instance=getInstance(secret,user.uid,id);

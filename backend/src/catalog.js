@@ -2,6 +2,7 @@
 // The public artifact is sufficient to solve the task. Expected values are recomputed
 // from the authenticated UID and a server-only key, never included in API responses.
 import { createHmac } from 'node:crypto';
+import { makeLegacyCatalog } from './legacy-catalog.js';
 
 const POINTS = { easy: 100, medium: 200, hard: 300 };
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -191,6 +192,7 @@ const CATALOG = [
       return challenge(`Начало пакета (hex): ${hex(h)} 00 ${hex(p)} 00\nРеально получено байт: ${size}`,
         `${ok?'ACCEPT':'REJECT'}-${h+p}`, ['Расшифруйте два little-endian числа.', 'Проверяйте длину заголовка и сумму; безопасная программа отклоняет недостаточный пакет.']);
     }),
+  ...makeLegacyCatalog(make, challenge),
 ];
 
 const byId = new Map(CATALOG.map(c => [c.id,c]));
